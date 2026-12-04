@@ -4,23 +4,77 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+  # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`：E2FNCE06D8QKHO
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401 
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+$ aws logs tail "/aws/lambd               aws logs tail "/aws/lambda/$(terraform output -raw chat_lambda_function_name)" --since 10m \
+  --filter-pattern '?"Using model" ?"Bedrock response" ?REPORT'
+2026-12-04T07:56:02.229000+00:00 2026/12/04/[$LATEST]81e9a8b7080d4220b77505ad542be6b3 Using model: us.amazon.nova-lite-v1:0
+2026-12-04T07:56:06.159000+00:00 2026/12/04/[$LATEST]81e9a8b7080d4220b77505ad542be6b3 Bedrock response: {"output": {"message": {"content": [{"text": "こんにちは！現在時刻は、私が回答を提供している時点では不明です。リアルタイムの時刻を知りたい場合は、お使いのデバイスの時計を確認するか、ウェブ検索を行うことをお勧めします。例えば、「今何時」と検索すると、現在の時刻が表示されます。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 7, "outputTokens": 67, "totalTokens": 74, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-04T07:56:06.170000+00:00 2026/12/04/[$LATEST]81e9a8b7080d4220b77505ad542be6b3 REPORT RequestId: ada94c9c-a4f5-46d0-b217-f49c82f944a5        Duration: 5736.46 ms    Billed Duration: 6015 ms Memory Size: 128 MB      Max Memory Used: 92 MB  Init Duration: 277.88 ms
+2026-12-04T07:56:42.671000+00:00 2026/12/04/[$LATEST]81e9a8b7080d4220b77505ad542be6b3 Using model: us.amazon.nova-lite-v1:0
+2026-12-04T07:56:44.333000+00:00 2026/12/04/[$LATEST]81e9a8b7080d4220b77505ad542be6b3 Bedrock response: {"output": {"message": {"content": [{"text": "こんにちは！私はオープンアシスタントという人工知能チャットボットです。様々な質問に対して回答を提供したり、情報を提供したりするための支援を目的として設計されています。\n\n主な機能として以下が挙げられます：\n\n1. **情報提供**: 幅広いトピックに関する質問に回答します。例えば、科学、技術、文化、歴史、エンターテイメントなど多岐にわたります。\n\n2. **クリエイティブな支援**: 物語のアイデア、詩、エッセイ、その他のクリエイティブなプロジェクトの構想を助けます。\n\n3. **学習支援**: 勉強の質問や特定のトピックについての説明を提供します。\n\n4. **アドバイス**: 一般的なアドバイスや意見を提供しますが、専門的なアドバイス（医療、法律、金融など）については専門家に相談することをお勧めします。\n\n5. **言語支援**: 翻訳や文法チェックなど言語学習の支援も行います。\n\n私の目標は、できるだけ正確で有用な情報を提供し、ユーザーの質問やニーズに応えることです。ただし、常に学習と改善を続けているため、時には不正確な情報を提供することもあります。ご質問やフィードバックがあれば、いつでもお気軽にどうぞ！"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 86, "outputTokens": 291, "totalTokens": 377, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-04T07:56:44.351000+00:00 2026/12/04/[$LATEST]81e9a8b7080d4220b77505ad542be6b3 REPORT RequestId: 7b8b0622-f360-425d-91e4-43fc415cf94a        Duration: 1679.89 ms    Billed Duration: 1680 ms Memory Size: 128 MB      Max Memory Used: 92 MB
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：自分のAWSアカウントでBedrockを直接呼び出した際に利用制限が発生したが、アプリでは共有Bedrockに切り替わり、回答が返ることを確認できた。
 
 ## 宿題
 
